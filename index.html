@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg">
+</head><body>
+<title>Controle de Gado</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#1e6b34">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool for a dairy farmer in the field
+   IDEA the yellow plastic ear tag (brinco) every cow wears; the cow's number is the key to everything
+   PICTURE the big ear tag on the animal card, and the day's agenda on the home screen
+   COLOUR white ground, pasture green #1e6b34 dominant, ear-tag yellow #f5c400 accent, red for overdue
+   TYPE Barlow Condensed for numbers and titles + Barlow
+   LAYOUT one-screen app: top title, scrolling content, bottom tab bar; same on phone and laptop (max 640px column) */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1511);--soft:light-dark(#f1f5f0,#1a221c);--line:light-dark(#d9e2d6,#2c3a2f);--ink:light-dark(#14201a,#e9f0ea);--mut:light-dark(#57665c,#9fb0a4);--g:light-dark(#1e6b34,#5cc27a);--gd:light-dark(#14532a,#3fa860);--y:#f5c400;--yi:#2a2200;--r:light-dark(#c62828,#ff6b6b);--rb:light-dark(#fdecea,#3a1717);--o:light-dark(#b45309,#f59e0b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:flex;flex-direction:column;height:100%;max-width:640px;margin:0 auto}
+header{background:var(--g);color:#fff;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:10px}
+header h1{font:700 26px/1 'Barlow Condensed',sans-serif;margin:0;flex:1}
+header .off{font-size:13px;background:rgba(255,255,255,.18);padding:3px 8px;border-radius:99px}
+.back{background:none;border:0;color:#fff;font-size:28px;line-height:1;padding:0 6px 0 0;cursor:pointer}
+main{flex:1;overflow-y:auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 24px}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{background:none;border:0;padding:8px 2px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;color:var(--mut);cursor:pointer;min-height:56px}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--g);font-weight:700}
+h2{font:700 22px/1.1 'Barlow Condensed',sans-serif;margin:22px 0 10px}
+h2:first-child{margin-top:0}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:6px}
+.sum div{background:var(--soft);border-radius:12px;padding:10px 8px;text-align:center}
+.sum b{display:block;font:700 30px/1 'Barlow Condensed',sans-serif;color:var(--g)}
+.sum span{font-size:13px;color:var(--mut)}
+.alert{border-radius:14px;border:1px solid var(--line);margin-bottom:12px;overflow:hidden}
+.alert>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}
+.alert>summary::-webkit-details-marker{display:none}
+.alert .n{font:700 28px/1 'Barlow Condensed',sans-serif;min-width:2ch;text-align:center}
+.alert .t{flex:1}
+.alert .t b{display:block;font-size:17px}
+.alert .t small{color:var(--mut);font-size:14px}
+.alert.red{border-color:var(--r);background:var(--rb)}.alert.red .n{color:var(--r)}
+.alert.yel .n{color:var(--o)}.alert.grn .n{color:var(--g)}
+.rows{border-top:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer;background:var(--bg)}
+.row:last-child{border-bottom:0}
+.row .info{flex:1}
+.row .info small{display:block;color:var(--mut);font-size:14px}
+.row .when{font-weight:600;white-space:nowrap;font-size:15px}
+.tag{flex:none;width:58px;height:44px;background:var(--y);color:var(--yi);clip-path:path('M8 0H50a8 8 0 0 1 8 8V30L42 44H16L0 30V8A8 8 0 0 1 8 0Z');display:grid;place-items:center;font:700 21px/1 'Barlow Condensed',sans-serif;padding-top:4px;position:relative}
+.tag::before{content:'';position:absolute;top:5px;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:rgba(0,0,0,.28)}
+.tag.bz{background:#ffe680}.tag.tr{background:#8ecbff}
+.big{display:flex;gap:18px;align-items:center;margin-bottom:14px}
+.big .tag{width:120px;height:92px;font-size:44px;clip-path:path('M14 0H106a14 14 0 0 1 14 14V62L88 92H32L0 62V14A14 14 0 0 1 14 0Z');padding-top:10px}
+.big .tag::before{top:9px;width:12px;height:12px;margin-left:-6px}
+.big h3{margin:0;font:700 26px/1.1 'Barlow Condensed',sans-serif}
+.big p{margin:4px 0 0;color:var(--mut)}
+.pill{display:inline-block;font-size:14px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--g);margin:6px 6px 0 0}
+.pill.r{background:var(--rb);color:var(--r)}.pill.o{color:var(--o)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.facts div{background:var(--soft);border-radius:12px;padding:10px 12px}
+.facts small{display:block;color:var(--mut);font-size:13px}
+.facts b{font-size:18px}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 4px}
+.btn{border:0;border-radius:12px;background:var(--g);color:#fff;font-weight:700;padding:12px 8px;min-height:52px;cursor:pointer;font-size:16px}
+.btn.alt{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.btn.red{background:var(--r)}
+.btn:active{transform:scale(.97)}
+.hist{list-style:none;padding:0;margin:0;border-left:3px solid var(--line);margin-left:8px}
+.hist li{position:relative;padding:0 0 14px 18px}
+.hist li::before{content:'';position:absolute;left:-8px;top:5px;width:13px;height:13px;border-radius:50%;background:var(--g);border:2px solid var(--bg)}
+.hist li.fut::before{background:var(--bg);border-color:var(--g)}
+.hist small{color:var(--mut)}
+.hist .x{background:none;border:0;color:var(--mut);font-size:14px;text-decoration:underline;cursor:pointer;padding:0 0 0 8px}
+.search{position:relative;margin-bottom:12px}
+.search input{width:100%;font:700 34px/1 'Barlow Condensed',sans-serif;padding:14px 16px;border:2px solid var(--g);border-radius:14px;background:var(--bg);letter-spacing:.04em}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.chips button{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:8px 14px;cursor:pointer;font-weight:600;min-height:40px}
+.chips button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.list{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.empty{color:var(--mut);padding:20px;text-align:center}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet form{background:var(--bg);width:100%;max-width:640px;border-radius:20px 20px 0 0;padding:18px max(16px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px));max-height:92%;overflow-y:auto}
+.sheet h3{margin:0 0 12px;font:700 24px/1.1 'Barlow Condensed',sans-serif}
+label{display:block;font-weight:600;margin:12px 0 6px}
+.f{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:17px;min-height:50px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;font-weight:700;cursor:pointer;min-height:50px}
+.seg button.on{background:var(--y);color:var(--yi);border-color:var(--y)}
+.formacts{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:18px}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:10;display:flex;gap:12px;align-items:center;max-width:92vw}
+.toast button{background:none;border:0;color:var(--y);font-weight:700;cursor:pointer}
+.note{font-size:14px;color:var(--mut);margin-top:22px}
+.warn{background:var(--rb);color:var(--r);border-radius:10px;padding:8px 12px;font-size:14px;margin-top:8px}
+.navbrand{display:none}
+@media(min-width:900px){
+.app{max-width:none;display:grid;grid-template-columns:230px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"h h" "n m"}
+header{grid-area:h;padding:14px 28px}
+header h1{font-size:30px}
+main{grid-area:m;padding:28px 36px 40px}
+main>*{max-width:1180px}
+nav{grid-area:n;display:flex;flex-direction:column;gap:4px;border-top:0;border-right:1px solid var(--line);padding:18px 12px;background:var(--soft)}
+nav button{flex-direction:row;justify-content:flex-start;gap:12px;font-size:17px;padding:10px 14px;border-radius:10px;min-height:48px;color:var(--ink)}
+nav button.on{background:var(--bg);color:var(--g);box-shadow:0 0 0 1px var(--line)}
+nav button:hover{background:var(--bg)}
+.sum{gap:14px}
+.sum div{padding:16px 12px}
+.sum b{font-size:40px}
+.sum span{font-size:15px}
+.alerts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.alerts .alert{margin:0}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;border:0;border-radius:0}
+.list .row{border:1px solid var(--line);border-radius:12px}
+.list .row:last-child{border-bottom:1px solid var(--line)}
+.row:hover{background:var(--soft)}
+.fx{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:start}
+.fx h2:first-child{margin-top:0}
+.search{max-width:520px}
+.chips{flex-wrap:wrap;overflow:visible}
+.sheet{align-items:center}
+.sheet form{border-radius:20px;max-width:540px;padding:24px 28px}
+#fnovo{max-width:520px}
+.toast{bottom:28px}
+}
+</style>
+
+<div class="app">
+  <header><button class="back" id="back" hidden aria-label="Voltar">‹</button><h1 id="ttl">Controle de Gado</h1><span class="off" id="net"></span></header>
+  <main id="main"></main>
+  <nav id="nav">
+    <button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Início</button>
+    <button data-v="busca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Brinco</button>
+    <button data-v="lotes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Lotes</button>
+    <button data-v="novo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Novo</button>
+    <button data-v="dados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Dados</button>
+  </nav>
+</div>
+<div id="sheet" class="sheet" hidden></div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+{
+const SEED=[];
+const SEED_V=1, KEY='gado-airton-v1';
+const INC=!!window.claude||/claude\.ai|claudeusercontent|claude\.site/.test(location.host);
+const SB_URL='https://ozttflnqknljxwlirfww.supabase.co', SB_KEY='sb_publishable_Pl3Zi4RWJ-Xn7iDYn4C2Rw_0Fhig7-N';
+const DAY=864e5, GEST=283, DESM_M=7;
+let db=load(), view={v:'home'}, stack=[], lastUndo=null;
+
+function load(){
+  try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.v===SEED_V)return s}catch(e){}
+  return {v:SEED_V,animais:SEED.map(a=>({...a,ev:(a.ev||[]).map((e,i)=>({...e,k:a.id+'-'+i}))}))};
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}schedSync()}
+// Sincronização com a nuvem (Supabase). Cada animal é um registro; eventos são unidos pela chave k.
+const SYNC_ON=/^(https:\/\/|http:\/\/localhost)/.test(SB_URL)&&!INC;
+let syncT=null, syncing=false, syncMsg='';
+function schedSync(){if(!SYNC_ON)return;clearTimeout(syncT);syncT=setTimeout(sync,1500)}
+async function rpc(fn,body){const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,120));return r.json()}
+function mergeAnimal(local,remote){const ks=new Set((local.ev||[]).map(e=>e.k));const ev=[...(local.ev||[]),...(remote.ev||[]).filter(e=>!ks.has(e.k))];return {...remote,...local,ev}}
+async function sync(){
+  const sy=db.sync;if(!SYNC_ON||!sy||!sy.code||syncing||!navigator.onLine)return;
+  syncing=true;
+  try{
+    sy.h=sy.h||{};
+    const js=a=>JSON.stringify(a);
+    const changed=new Set(db.animais.filter(a=>sy.h[a.id]!==js(a)).map(a=>a.id));
+    const rows=await rpc('gado_pull',{p_fazenda:sy.code,p_desde:sy.last||null});
+    let last=sy.last, got=0;
+    for(const r of rows){
+      const i=db.animais.findIndex(a=>a.id===r.id);
+      if(i<0){db.animais.push(r.data);got++}
+      else if(changed.has(r.id)){db.animais[i]=mergeAnimal(db.animais[i],r.data)}
+      else if(js(db.animais[i])!==js(r.data)){db.animais[i]=r.data;got++}
+      if(!changed.has(r.id))sy.h[r.id]=js(r.data);
+      if(!last||r.atualizado>last)last=r.atualizado;
+    }
+    const push=db.animais.filter(a=>sy.h[a.id]!==js(a));
+    for(let i=0;i<push.length;i+=100){const part=push.slice(i,i+100);const t=await rpc('gado_push',{p_fazenda:sy.code,p_rows:part});part.forEach(a=>sy.h[a.id]=js(a));if(t&&(!last||t>last))last=t}
+    sy.last=last;sy.quando=new Date().toISOString();syncMsg='';
+    try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}
+    if(got&&!document.querySelector('.sheet:not([hidden])'))render();
+    else if(view.v==='dados')render();
+  }catch(e){syncMsg='Erro ao sincronizar: '+e.message;if(view.v==='dados')render()}
+  finally{syncing=false}
+}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const D=s=>s?new Date(s+'T00:00:00'):null;
+const iso=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)};
+const fmt=d=>d?d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit'}):'';
+const addM=(d,m)=>{const x=new Date(d);x.setMonth(x.getMonth()+m);return x};
+const days=(a,b)=>Math.round((a-b)/DAY);
+const rel=n=>n===0?'hoje':n===1?'amanhã':n===-1?'ontem':n>0?'em '+n+' dias':'há '+(-n)+' dias';
+const norm=s=>{s=String(s).trim().toLowerCase();return /^\d+$/.test(s)?String(+s):s};
+const byId=id=>db.animais.find(a=>a.id===id);
+
+// Estado reprodutivo calculado a partir dos eventos
+function st(a){
+  if(a.cat!=='vaca')return {fase:a.fase||a.cat};
+  const ev=a.ev||[], t=today();
+  if(ev.some(e=>e.t==='morte'||e.t==='saida'))return {fase:'fora',label:ev.some(e=>e.t==='morte')?'Morta':'Vendida'};
+  const last=t=>[...ev].filter(e=>e.t===t&&e.d).pop();
+  const ins=last('insem'), par=[...ev].filter(e=>(e.t==='parto'||e.t==='aborto')&&e.d).pop();
+  const r={ins,par};
+  if(par)r.desdeParto=days(t,D(par.d));
+  if(ins&&(!par||ins.d>par.d)){
+    r.prev=new Date(D(ins.d).getTime()+GEST*DAY);r.faltam=days(r.prev,t);
+    if(par&&par.t==='parto')r.desmama=addM(D(ins.d),DESM_M);
+    if(r.faltam<0){r.fase='atrasada';r.label='Parto previsto passou'}
+    else if(r.faltam<=30){r.fase='pre';r.label='Pré-parto'}
+    else {r.fase='prenhe';r.label='Inseminada'}
+    return r;
+  }
+  if(par){r.fase='parida';r.label=par.t==='aborto'?'Abortou, vazia':'Parida, vazia';return r}
+  const nov=(a.fasesPlanilha||[]).includes('novilha');
+  r.fase=nov?'novilha':'vazia';r.label=nov?'Novilha':'Solteira, vazia';return r;
+}
+const vacas=()=>db.animais.filter(a=>a.cat==='vaca'&&st(a).fase!=='fora');
+
+function tag(a){const c=a.cat==='bezerra'?' bz':a.cat==='touro'?' tr':'';return `<span class="tag${c}">${esc(a.brinco)}</span>`}
+function row(a,sub,when,whenCls=''){return `<div class="row" data-id="${esc(a.id)}">${tag(a)}<div class="info"><b>${esc(nome(a))}</b><small>${esc(sub)}</small></div>${when?`<span class="when ${whenCls}">${esc(when)}</span>`:''}</div>`}
+const nome=a=>a.cat==='bezerra'?'Bezerra '+a.brinco:a.cat==='touro'?'Touro '+a.brinco:'Vaca '+a.brinco;
+const loteTxt=a=>a.lote?'Lote '+a.lote:'';
+
+function alertBox(cls,list,title,sub,open){
+  return `<details class="alert ${cls}"${open?' open':''}><summary><span class="n">${list.length}</span><span class="t"><b>${esc(title)}</b><small>${esc(sub)}</small></span><span aria-hidden="true">▾</span></summary>${list.length?`<div class="rows">${list.join('')}</div>`:''}</details>`;
+}
+
+function home(){
+  if(!db.animais.length)return `<h2>Bem-vindo</h2><p>O app ainda não tem animais. Importe o arquivo de dados do rebanho (gado-dados.json) ou cadastre os animais em Novo.</p><button class="btn" data-go="dados" style="padding-inline:24px">Importar dados</button>`;
+  const V=vacas().map(a=>({a,s:st(a)})), t=today();
+  const prox=V.filter(x=>x.s.fase==='pre').sort((p,q)=>p.s.faltam-q.s.faltam);
+  const atr=V.filter(x=>x.s.fase==='atrasada').sort((p,q)=>q.s.faltam-p.s.faltam);
+  const semIns=V.filter(x=>x.s.fase==='parida'&&x.s.desdeParto>=60).sort((p,q)=>q.s.desdeParto-p.s.desdeParto);
+  const desm=V.filter(x=>x.s.desmama&&days(x.s.desmama,t)<=30).sort((p,q)=>p.s.desmama-q.s.desmama);
+  const cnt=f=>V.filter(x=>f.includes(x.s.fase)).length;
+  const bez=db.animais.filter(a=>a.cat==='bezerra'&&a.fase==='mamando').length;
+  return `<div class="sum"><div><b>${V.length}</b><span>vacas</span></div><div><b>${cnt(['prenhe','pre','atrasada'])}</b><span>inseminadas</span></div><div><b>${cnt(['parida','vazia','novilha'])}</b><span>vazias</span></div><div><b>${bez}</b><span>bezerras mamando</span></div></div>
+  <h2>Precisa de atenção</h2><div class="alerts">
+  ${alertBox('yel',prox.map(x=>row(x.a,[loteTxt(x.a),'previsto '+fmt(x.s.prev)].filter(Boolean).join(' · '),rel(x.s.faltam))),'Partos nos próximos 30 dias','Vacas em pré-parto',true)}
+  ${alertBox('red',atr.map(x=>row(x.a,'previsto '+fmt(x.s.prev),rel(x.s.faltam),'')),'Parto previsto já passou','Confirme se pariu ou se a inseminação falhou',false)}
+  ${alertBox('yel',desm.map(x=>row(x.a,loteTxt(x.a)||'Vaca parida',fmt(x.s.desmama))),'Desmama em até 30 dias','Inseminação + 7 meses, como na planilha',false)}
+  ${alertBox('grn',semIns.map(x=>row(x.a,(loteTxt(x.a)?loteTxt(x.a)+' · ':'')+'pariu em '+fmt(D(x.s.par.d)),x.s.desdeParto+' dias')),'Paridas há 60+ dias sem inseminar','Prontas para inseminar',false)}</div>
+  <p class="note">Funciona sem internet: o que você registra fica salvo neste celular.</p>`;
+}
+
+const FILTROS=[['todas','Todas'],['l1','Lote 1'],['l2','Lote 2'],['pre','Pré-parto'],['prenhe','Inseminadas'],['vazia','Vazias'],['novilha','Novilhas'],['mamando','Bezerras'],['desmamada','Desmamadas'],['touro','Touros'],['fora','Mortas/vendidas']];
+function filtra(f){
+  return db.animais.filter(a=>{const s=st(a);
+    if(f==='todas')return s.fase!=='fora';
+    if(f==='l1'||f==='l2')return a.cat==='vaca'&&a.lote===+f[1]&&s.fase!=='fora';
+    if(f==='pre')return s.fase==='pre'||s.fase==='atrasada';
+    if(f==='vazia')return s.fase==='vazia'||s.fase==='parida';
+    return s.fase===f||a.cat===f&&f==='touro';
+  });
+}
+function sub(a){
+  const s=st(a);
+  if(a.cat==='bezerra')return (a.fase==='mamando'?'Mamando':'Desmamada')+(a.nasc?' · nasceu '+fmt(D(a.nasc)):'');
+  if(a.cat==='touro')return a.raca||'Reprodutor';
+  return [s.label,loteTxt(a),s.prev?'parto '+fmt(s.prev):''].filter(Boolean).join(' · ');
+}
+function lotes(){
+  const f=view.f||'todas';
+  const L=filtra(f).sort((p,q)=>(parseInt(p.brinco)||1e9)-(parseInt(q.brinco)||1e9)||p.brinco.localeCompare(q.brinco));
+  return `<div class="chips">${FILTROS.map(([k,n])=>`<button data-f="${k}" class="${k===f?'on':''}">${n}</button>`).join('')}</div>
+  <p style="margin:0 0 8px;color:var(--mut)">${L.length} ${L.length===1?'animal':'animais'}</p>
+  <div class="list">${L.map(a=>row(a,sub(a))).join('')||'<div class="empty">Nenhum animal aqui.</div>'}</div>`;
+}
+function busca(){
+  return `<div class="search"><input id="q" inputmode="numeric" autocomplete="off" placeholder="Nº do brinco" value="${esc(view.q||'')}" aria-label="Número do brinco"></div><div id="res"></div>`;
+}
+function resultados(q){
+  const n=norm(q);if(!n)return '<p class="empty">Digite o número do brinco. Pode ser 8, 08 ou 008.</p>';
+  const ex=db.animais.filter(a=>norm(a.brinco)===n), pa=db.animais.filter(a=>norm(a.brinco)!==n&&norm(a.brinco).startsWith(n));
+  const L=[...ex,...pa].slice(0,40);
+  return L.length?`<div class="list">${L.map(a=>row(a,sub(a))).join('')}</div>`:`<div class="empty">Nenhum animal com brinco ${esc(q)}.<br><br><button class="btn" data-novo="${esc(q)}">Cadastrar ${esc(q)}</button></div>`;
+}
+const EVN={insem:'Inseminação',parto:'Parto',aborto:'Aborto',desmama:'Desmama',obs:'Observação',morte:'Morte',saida:'Venda',nasc:'Nascimento'};
+function ficha(){
+  const a=byId(view.id);if(!a)return '<p class="empty">Animal não encontrado.</p>';
+  const s=st(a), t=today();
+  let pills=`<span class="pill${s.fase==='atrasada'||s.fase==='fora'?' r':s.fase==='pre'?' o':''}">${esc(s.label||(a.cat==='bezerra'?(a.fase==='mamando'?'Mamando':'Desmamada'):'Reprodutor'))}</span>`;
+  if(a.lote)pills+=`<span class="pill">Lote ${a.lote}</span>`;
+  (a.obs||[]).forEach(o=>pills+=`<span class="pill">${esc(o)}</span>`);
+  const facts=[];
+  if(a.cat==='vaca'){
+    if(s.ins)facts.push(['Última inseminação',fmt(D(s.ins.d))+(s.ins.touro?' · '+s.ins.touro:'')]);
+    if(s.prev)facts.push(['Parto previsto',fmt(s.prev)+' ('+rel(s.faltam)+')']);
+    if(s.par)facts.push([s.par.t==='aborto'?'Abortou em':'Último parto',fmt(D(s.par.d))+' ('+s.desdeParto+' dias)']);
+    if(s.desmama)facts.push(['Desmama prevista',fmt(s.desmama)]);
+  }
+  if(a.cat==='bezerra'){if(a.nasc){const m=Math.floor(days(t,D(a.nasc))/30.4);facts.push(['Nascimento',fmt(D(a.nasc))],['Idade',m+(m===1?' mês':' meses')])}if(a.mae)facts.push(['Mãe','Vaca '+a.mae])}
+  if(a.cat==='touro')facts.push(['Raça',a.raca||'']);
+  const crias=db.animais.filter(b=>b.mae&&norm(b.mae)===norm(a.brinco));
+  let acts='';
+  if(a.cat==='vaca'&&s.fase!=='fora')acts=`<div class="acts"><button class="btn" data-ev="insem">Inseminou</button><button class="btn" data-ev="parto">Pariu</button><button class="btn alt" data-ev="aborto">Abortou</button><button class="btn alt" data-ev="obs">Anotar</button><button class="btn alt" data-ev="saida">Vendeu</button><button class="btn alt" data-ev="morte">Morreu</button></div>`;
+  if(a.cat==='bezerra')acts=`<div class="acts">${a.fase==='mamando'?'<button class="btn" data-ev="desmama">Desmamou</button>':''}<button class="btn alt" data-ev="obs">Anotar</button><button class="btn alt" data-ev="saida">Vendeu</button></div>`;
+  const ev=[...(a.ev||[])].sort((p,q)=>(q.d||'')<(p.d||'')?-1:1);
+  const fut=s.prev&&s.faltam>=0?`<li class="fut"><b>Parto previsto</b><br><small>${fmt(s.prev)} · ${rel(s.faltam)}</small></li>`:'';
+  const warn=s.fase==='atrasada'?`<div class="warn">O parto previsto foi ${rel(s.faltam)}. Registre o parto ou uma nova inseminação.</div>`:'';
+  return `<div class="fx"><div><div class="big">${tag(a)}<div><h3>${esc(nome(a))}</h3><div>${pills}</div></div></div>${warn}
+  ${facts.length?`<div class="facts">${facts.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div>`:''}
+  ${acts}
+  ${crias.length?`<h2>Crias</h2><div class="list">${crias.map(b=>row(b,sub(b))).join('')}</div>`:''}
+  </div><div><h2>Histórico</h2>
+  <ul class="hist">${fut}${ev.map(e=>`<li><b>${esc(EVN[e.t]||e.t)}</b>${e.sexo?' · '+(e.sexo==='F'?'fêmea':'macho'):''}${e.touro?' · touro '+esc(e.touro):''}${e.peso?' · '+e.peso+' kg':''}${e.cria?' · cria '+esc(e.cria):''}${e.txt?' · '+esc(e.txt):''}<br><small>${e.d?fmt(D(e.d)):'sem data'}</small>${e.novo?`<button class="x" data-del="${esc(e.k)}">apagar</button>`:''}</li>`).join('')||'<li><small>Nada registrado ainda.</small></li>'}</ul></div></div>`;
+}
+function touros(){const s=new Set(['70','Spirit','380','280','Embrião']);db.animais.forEach(a=>(a.ev||[]).forEach(e=>e.touro&&s.add(e.touro)));db.animais.filter(a=>a.cat==='touro').forEach(a=>s.add('Touro '+a.brinco));return [...s]}
+function novoForm(pref){
+  return `<h2>Cadastrar animal</h2><form id="fnovo"><label for="nb">Nº do brinco</label><input class="f" id="nb" inputmode="numeric" required value="${esc(pref||'')}">
+  <label>Tipo</label><div class="seg" data-name="cat"><button type="button" data-val="vaca" class="on">Vaca</button><button type="button" data-val="novilha">Novilha</button><button type="button" data-val="bezerra">Bezerra</button></div>
+  <label for="nl">Lote</label><select class="f" id="nl"><option value="">Sem lote</option><option value="1">Lote 1</option><option value="2">Lote 2</option></select>
+  <label for="no">Observação (opcional)</label><input class="f" id="no" placeholder="ex.: 3 peitos">
+  <div id="nerr"></div><div class="formacts"><span></span><button class="btn">Cadastrar</button></div></form>`;
+}
+
+function dados(){
+  const n=db.animais.length, ev=db.animais.reduce((t,a)=>t+(a.ev||[]).filter(e=>e.novo).length,0);
+  return `<h2>Dados neste aparelho</h2><p>${n} animais · ${ev} registros feitos no app. Os dados ficam salvos neste aparelho e funcionam sem internet.</p>
+  <h2>Fazer backup</h2><p>Baixa um arquivo com todos os dados. Guarde no Google Drive ou mande por WhatsApp para abrir em outro aparelho.</p>
+  ${INC?'<p class="warn">O backup funciona na versão instalada do app. Nesta prévia ele não está disponível.</p>':'<button class="btn" id="bexp" style="padding-inline:24px">Baixar backup</button>'}
+  <h2>Importar dados</h2><p>Abra um arquivo de backup (.json). <b>Os dados atuais deste aparelho serão substituídos.</b></p>
+  <input type="file" id="fimp" accept=".json,application/json" class="f"><div id="imsg"></div>
+  ${SYNC_ON?`<h2>Sincronizar entre aparelhos</h2>${db.sync&&db.sync.code?`<p>Ligada. Código da fazenda: <b style="overflow-wrap:anywhere">${esc(db.sync.code)}</b></p><p>${db.sync.quando?'Última sincronização: '+new Date(db.sync.quando).toLocaleString('pt-BR'):'Ainda não sincronizou.'}${navigator.onLine?'':' Sem internet agora; sincroniza quando voltar.'}</p>${syncMsg?`<div class="warn">${esc(syncMsg)}</div>`:''}<div class="acts" style="grid-template-columns:1fr 1fr"><button class="btn" id="bsync">Sincronizar agora</button><button class="btn alt" id="boff">Desligar</button></div>`:`<p>No primeiro aparelho, toque em "Criar código". Nos outros, digite o mesmo código. Os dados se juntam sozinhos sempre que houver internet.</p><label for="scode">Código da fazenda</label><input class="f" id="scode" autocomplete="off" placeholder="ex.: airton-k3j9x2p8"><div class="acts" style="grid-template-columns:1fr 1fr"><button class="btn" id="bcon">Conectar</button><button class="btn alt" id="bnew">Criar código</button></div>`}`:''}`;
+}
+function bindDados(){
+  const $=id=>document.getElementById(id);
+  if($('bnew'))$('bnew').onclick=()=>{const r=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');$('scode').value='fazenda-'+r};
+  if($('bcon'))$('bcon').onclick=()=>{const c=$('scode').value.trim();if(c.length<12){toast('O código precisa ter pelo menos 12 letras');return}db.sync={code:c};save();render();sync()};
+  if($('bsync'))$('bsync').onclick=()=>{sync();toast('Sincronizando…')};
+  if($('boff'))$('boff').onclick=()=>{const old=db.sync;db.sync=null;save();render();toast('Sincronização desligada',()=>{db.sync=old;save();render()})};
+  const bx=document.getElementById('bexp');if(bx)bx.onclick=()=>{try{const b=new Blob([JSON.stringify(db)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='gado-backup-'+iso(today())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Backup baixado')}catch(e){toast('Não foi possível baixar aqui')}};
+  document.getElementById('fimp').onchange=async e=>{const f=e.target.files[0];if(!f)return;const msg=document.getElementById('imsg');
+    try{const j=JSON.parse(await f.text());const arr=Array.isArray(j)?j:j.animais;if(!Array.isArray(arr)||!arr.every(a=>a&&a.id&&a.brinco))throw 0;
+      const antes=db;db={v:SEED_V,sync:antes.sync?{code:antes.sync.code}:null,animais:arr.map(a=>({...a,ev:(a.ev||[]).map((x,i)=>({...x,k:x.k||a.id+'-'+i}))}))};save();render();
+      toast(db.animais.length+' animais importados',()=>{db=antes;save();render()});
+    }catch(_){msg.innerHTML='<div class="warn">Esse arquivo não é um backup do Controle de Gado.</div>'}};
+}
+function render(){
+  const m=document.getElementById('main');
+  const T={home:'Controle de Gado',busca:'Buscar brinco',lotes:'Lotes',novo:'Novo animal',dados:'Dados e backup'};
+  document.getElementById('ttl').textContent=view.v==='ficha'?(byId(view.id)?nome(byId(view.id)):'Animal'):T[view.v];
+  document.getElementById('back').hidden=view.v!=='ficha';
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view.v));
+  m.innerHTML=view.v==='home'?home():view.v==='lotes'?lotes():view.v==='busca'?busca():view.v==='novo'?novoForm(view.pref):view.v==='dados'?dados():ficha();
+  if(view.v==='dados')bindDados();
+  if(view.v==='busca'){const q=document.getElementById('q');document.getElementById('res').innerHTML=resultados(q.value);q.focus();q.oninput=()=>{view.q=q.value;document.getElementById('res').innerHTML=resultados(q.value)};q.onkeydown=e=>{if(e.key==='Enter'){const r=document.querySelector('#res .row');if(r)go({v:'ficha',id:r.dataset.id})}}}
+  if(view.v==='novo')bindSeg(m),document.getElementById('fnovo').onsubmit=novoSubmit;
+}
+function go(v,push=true){if(push)stack.push(view);view=v;render();document.getElementById('main').scrollTop=0}
+function toast(msg,undo){const t=document.getElementById('toast');t.innerHTML=`<span>${esc(msg)}</span>${undo?'<button id="undo">Desfazer</button>':''}`;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,5000);if(undo)document.getElementById('undo').onclick=()=>{undo();t.hidden=true}}
+function bindSeg(root){root.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{g.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on')}))}
+const segVal=(root,n)=>root.querySelector(`.seg[data-name="${n}"] .on`)?.dataset.val;
+
+function openEv(tipo){
+  const a=byId(view.id), sh=document.getElementById('sheet'), hoje=iso(today());
+  let body=`<label for="ed">Data</label><input class="f" type="date" id="ed" value="${hoje}" max="${iso(new Date(Date.now()+DAY))}" required>`;
+  if(tipo==='insem')body+=`<label>Touro / sêmen</label><div class="seg" data-name="touro">${touros().map((t,i)=>`<button type="button" data-val="${esc(t)}"${i===0?' class="on"':''}>${esc(t)}</button>`).join('')}</div>`;
+  if(tipo==='parto')body+=`<label>Sexo da cria</label><div class="seg" data-name="sexo"><button type="button" data-val="F" class="on">Fêmea</button><button type="button" data-val="M">Macho</button></div><label for="ec">Brinco da cria (opcional)</label><input class="f" id="ec" inputmode="numeric"><label for="ep">Peso da cria em kg (opcional)</label><input class="f" id="ep" inputmode="numeric">`;
+  if(tipo==='obs'||tipo==='saida'||tipo==='morte')body+=`<label for="et">${tipo==='obs'?'Anotação':'Detalhe (opcional)'}</label><input class="f" id="et" ${tipo==='obs'?'required':''}>`;
+  sh.innerHTML=`<form id="fev"><h3>${esc(EVN[tipo])} · ${esc(nome(a))}</h3>${body}<div class="formacts"><button type="button" class="btn alt" id="cx">Cancelar</button><button class="btn${tipo==='morte'?' red':''}">Salvar</button></div></form>`;
+  sh.hidden=false;bindSeg(sh);
+  document.getElementById('cx').onclick=()=>sh.hidden=true;
+  sh.onclick=e=>{if(e.target===sh)sh.hidden=true};
+  document.getElementById('fev').onsubmit=e=>{e.preventDefault();
+    const d=document.getElementById('ed').value;if(!d)return;
+    const ev={t:tipo,d,novo:1,k:a.id+'-n'+Date.now()};
+    if(tipo==='insem')ev.touro=segVal(sh,'touro');
+    let cria=null;
+    if(tipo==='parto'){ev.sexo=segVal(sh,'sexo');const c=document.getElementById('ec').value.trim(),p=+document.getElementById('ep').value;if(p)ev.peso=p;
+      if(c){ev.cria=c;if(ev.sexo==='F'&&!db.animais.some(x=>x.cat==='bezerra'&&norm(x.brinco)===norm(c))){cria={id:'b'+norm(c)+'-'+Date.now(),cat:'bezerra',brinco:c,fase:'mamando',sexo:'F',nasc:d,mae:a.brinco,ev:[{t:'nasc',d,k:'n'+Date.now(),txt:'mãe vaca '+a.brinco}]};db.animais.push(cria)}}}
+    const tx=document.getElementById('et');if(tx&&tx.value.trim())ev.txt=tx.value.trim();
+    if(tipo==='desmama')a.fase='desmamada';
+    a.ev=[...(a.ev||[]),ev];save();sh.hidden=true;render();
+    toast(EVN[tipo]+' registrado'+(cria?' e bezerra '+cria.brinco+' cadastrada':''),()=>{a.ev=a.ev.filter(x=>x!==ev);if(tipo==='desmama')a.fase='mamando';if(cria)db.animais=db.animais.filter(x=>x!==cria);save();render()});
+  };
+}
+function novoSubmit(e){e.preventDefault();const f=e.target,b=f.querySelector('#nb').value.trim();if(!b)return;
+  const tipo=segVal(f,'cat'), ex=db.animais.find(a=>norm(a.brinco)===norm(b)&&(tipo==='bezerra')===(a.cat==='bezerra'));
+  if(ex){document.getElementById('nerr').innerHTML=`<div class="warn">Já existe ${esc(nome(ex))}. <a href="#" data-id="${esc(ex.id)}">Abrir ficha</a></div>`;return}
+  const a={id:(tipo==='bezerra'?'b':'')+norm(b)+'-'+Date.now(),cat:tipo==='bezerra'?'bezerra':'vaca',brinco:b,ev:[]};
+  if(tipo==='novilha')a.fasesPlanilha=['novilha'];if(tipo==='bezerra'){a.fase='mamando';a.sexo='F'}
+  const l=f.querySelector('#nl').value;if(l&&a.cat==='vaca')a.lote=+l;
+  const o=f.querySelector('#no').value.trim();if(o)a.obs=[o];
+  db.animais.push(a);save();stack=[];go({v:'ficha',id:a.id});toast(nome(a)+' cadastrada');
+}
+
+document.getElementById('nav').onclick=e=>{const b=e.target.closest('button');if(b){stack=[];go({v:b.dataset.v},false)}};
+document.getElementById('back').onclick=()=>{view=stack.pop()||{v:'home'};render()};
+document.getElementById('main').addEventListener('click',e=>{
+  const r=e.target.closest('[data-id]');if(r){e.preventDefault();go({v:'ficha',id:r.dataset.id});return}
+  const f=e.target.closest('[data-f]');if(f){view.f=f.dataset.f;render();return}
+  const ev=e.target.closest('[data-ev]');if(ev){openEv(ev.dataset.ev);return}
+  const g=e.target.closest('[data-go]');if(g){stack=[];go({v:g.dataset.go},false);return}
+  const n=e.target.closest('[data-novo]');if(n){go({v:'novo',pref:n.dataset.novo});return}
+  const del=e.target.closest('[data-del]');if(del){const a=byId(view.id),x=a.ev.find(q=>q.k===del.dataset.del);a.ev=a.ev.filter(q=>q!==x);save();render();toast('Registro apagado',()=>{a.ev.push(x);save();render()})}
+});
+const net=()=>{document.getElementById('net').textContent=navigator.onLine?'online':'sem internet'};
+addEventListener('online',()=>{net();sync()});setInterval(sync,60000);addEventListener('offline',net);net();
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude\.ai|claudeusercontent/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();sync();
+}
+</script>
+
+</body></html>
